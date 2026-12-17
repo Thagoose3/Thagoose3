@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="120" viewBox="0 0 1200 120" role="img" aria-label="Peace was never an option.">
+<defs><linearGradient id="t" x1="0" x2="1"><stop offset="0" stop-color="#ff4d5e"/><stop offset=".5" stop-color="#ffd166"/><stop offset="1" stop-color="#3ddc84"/></linearGradient></defs>
+<style>
+  .w { animation: walk 14s linear infinite; }
+  @keyframes walk { from { transform: translateX(-120px); } to { transform: translateX(1240px); } }
+  .b { animation: bob .45s ease-in-out infinite alternate; }
+  @keyframes bob { to { transform: translateY(-3px); } }
+</style>
+<line x1="0" y1="96" x2="1200" y2="96" stroke="#fff" stroke-opacity=".1"/>
+<text x="600.0" y="52" text-anchor="middle" font-family="Consolas, 'SFMono-Regular', Menlo, 'Courier New', monospace" font-size="15" letter-spacing="5" fill="url(#t)">HO HO HONK · MERRY CHRISTMAS 🎄</text>
+<g class="w"><g class="b">
+  <ellipse cx="40" cy="84" rx="22" ry="11" fill="#fff"/>
+  <path d="M52 80 C 58 66, 50 58, 54 46" stroke="#fff" stroke-width="8" fill="none" stroke-linecap="round"/>
+  <circle cx="55" cy="44" r="8" fill="#fff"/>
+  <path d="M62 42 l11 3 -11 4z" fill="#ff6a1a"/>
+  <circle cx="57" cy="42" r="1.6" fill="#07090d"/>
+  <path d="M47 39 Q50 24 62 27 Q67 29 69 35 Q63 31 58 33 Q55 38 47 39 Z" fill="#e11d48"/><circle cx="69.5" cy="36.5" r="3" fill="#fff"/><rect x="45.5" y="36.5" width="15.5" height="4.6" rx="2.3" fill="#fff"/>
+  <path d="M34 95 v6 M44 95 v6" stroke="#ff6a1a" stroke-width="3" stroke-linecap="round"/>
+</g></g>
+</svg>

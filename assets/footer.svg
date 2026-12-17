@@ -14,6 +14,7 @@
   <circle cx="55" cy="44" r="8" fill="#fff"/>
   <path d="M62 42 l11 3 -11 4z" fill="#ff6a1a"/>
   <circle cx="57" cy="42" r="1.6" fill="#07090d"/>
+  
   <path d="M34 95 v6 M44 95 v6" stroke="#ff6a1a" stroke-width="3" stroke-linecap="round"/>
 </g></g>
 </svg>

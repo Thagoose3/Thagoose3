@@ -1,5 +1,5 @@
 <a href="https://thagoose3.github.io/Profile-Domain/">
-  <img src="assets/hero.svg" alt="THAGOOSE — I build small tools you actually use every day, and the odd goose game." width="100%" />
+  <img src="assets/hero-xmas.svg" alt="THAGOOSE — I build small tools you actually use every day, and the odd goose game." width="100%" />
 </a>
 
 <p align="center">
@@ -67,4 +67,4 @@
 
 <br />
 
-<img src="assets/footer.svg" alt="Peace was never an option." width="100%" />
+<img src="assets/footer-xmas.svg" alt="Peace was never an option." width="100%" />

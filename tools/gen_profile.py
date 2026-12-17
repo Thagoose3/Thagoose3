@@ -19,6 +19,7 @@ MUTED = "#7d8696"
 BEAK = "#ff6a1a"
 BEAK_SOFT = "#ffa66b"
 POND = "#5ee6ff"
+XRED, XGOLD, XGREEN = "#ff4d5e", "#ffd166", "#3ddc84"  # Christmas palette
 SANS = "'Segoe UI', 'Helvetica Neue', Arial, sans-serif"
 DISPLAY = "'Arial Black', 'Segoe UI Black', 'Helvetica Neue', Arial, sans-serif"
 MONO = "Consolas, 'SFMono-Regular', Menlo, 'Courier New', monospace"
@@ -31,7 +32,7 @@ def write(name, svg):
 
 
 # --------------------------------------------------------------------- hero
-def hero():
+def hero(festive=False):
     W, H = 1200, 440
     hz = 300  # horizon y
     rnd = random.Random(7)
@@ -51,19 +52,49 @@ def hero():
             f'<line class="h" x1="0" x2="{W}" y1="{hz}" y2="{hz}" style="animation-delay:{delay:.2f}s" />'
         )
 
-    # rising embers
+    # rising embers — or, at Christmas, falling snow
     embers = []
-    for i in range(46):
+    for i in range(110 if festive else 46):
         x = rnd.uniform(20, W - 20)
         r = rnd.uniform(0.8, 2.6)
         dur = rnd.uniform(5, 11)
         delay = -rnd.uniform(0, dur)
         col = BEAK if rnd.random() < 0.6 else (POND if rnd.random() < 0.5 else BEAK_SOFT)
         drift = rnd.uniform(-40, 40)
+        if festive:
+            col = "#ffffff" if rnd.random() < 0.8 else "#cfe9ff"
+            drift = rnd.uniform(-70, 70)
         embers.append(
-            f'<circle cx="{x:.1f}" cy="{H + 10}" r="{r:.1f}" fill="{col}" class="e" '
+            f'<circle cx="{x:.1f}" cy="{-10 if festive else H + 10}" r="{r:.1f}" fill="{col}" class="e" '
             f'style="--dx:{drift:.0f}px;animation-duration:{dur:.1f}s;animation-delay:{delay:.1f}s" />'
         )
+
+    # Christmas extras: string lights across the top and a goose in a Santa hat
+    extras = ""
+    if festive:
+        n_b = 30
+        wire = "M0 12 " + " ".join(f"Q {(k + 0.5) * W / n_b:.1f} 34 {(k + 1) * W / n_b:.1f} 12" for k in range(n_b))
+        bulbs = "".join(
+            f'<g class="bulb" style="animation-delay:{-(k * 0.37) % 2.2:.2f}s">'
+            f'<rect x="{(k + 0.5) * W / n_b - 2.5:.1f}" y="19" width="5" height="5" rx="1" fill="#2a2f3a"/>'
+            f'<ellipse cx="{(k + 0.5) * W / n_b:.1f}" cy="30" rx="4.2" ry="6.2" fill="{[XRED, XGREEN, XGOLD, POND, BEAK][k % 5]}" filter="url(#bglow)"/></g>'
+            for k in range(n_b)
+        )
+        extras = f'''<path d="{wire}" fill="none" stroke="#5b6372" stroke-width="1.3"/>{bulbs}
+  <g class="gw" transform="translate({W - 190} {hz - 46})"><g class="gb">
+    <ellipse cx="40" cy="84" rx="22" ry="11" fill="#fff"/>
+    <path d="M52 80 C 58 66, 50 58, 54 46" stroke="#fff" stroke-width="8" fill="none" stroke-linecap="round"/>
+    <circle cx="55" cy="44" r="8" fill="#fff"/>
+    <path d="M62 42 l11 3 -11 4z" fill="{BEAK}"/>
+    <circle cx="57" cy="42" r="1.6" fill="{BG}"/>
+    <path d="M47 39 Q50 24 62 27 Q67 29 69 35 Q63 31 58 33 Q55 38 47 39 Z" fill="#e11d48"/>
+    <circle cx="69.5" cy="36.5" r="3" fill="#fff"/>
+    <rect x="45.5" y="36.5" width="15.5" height="4.6" rx="2.3" fill="#fff"/>
+    <path d="M34 95 v6 M44 95 v6" stroke="{BEAK}" stroke-width="3" stroke-linecap="round"/>
+  </g></g>'''
+    t0, t1, t2 = (XRED, XGOLD, XGREEN) if festive else (BEAK, BEAK_SOFT, POND)
+    eyebrow = "MERRY CHRISTMAS &amp; HAPPY 2027 FROM" if festive else "HI, I'M THAKUN — BUT ONLINE I'M"
+    hud_y = 62 if festive else 44
 
     # starfield above horizon
     stars = []
@@ -85,7 +116,7 @@ def hero():
     <stop offset="1" stop-color="{BEAK}" stop-opacity="0"/>
   </radialGradient>
   <linearGradient id="title" x1="0" y1="0" x2="1" y2="0">
-    <stop offset="0" stop-color="{BEAK}"/><stop offset="0.5" stop-color="{BEAK_SOFT}"/><stop offset="1" stop-color="{POND}"/>
+    <stop offset="0" stop-color="{t0}"/><stop offset="0.5" stop-color="{t1}"/><stop offset="1" stop-color="{t2}"/>
     <animateTransform attributeName="gradientTransform" type="translate" values="-0.4 0;0.4 0;-0.4 0" dur="9s" repeatCount="indefinite"/>
   </linearGradient>
   <linearGradient id="floorFade" x1="0" y1="0" x2="0" y2="1">
@@ -93,6 +124,10 @@ def hero():
   </linearGradient>
   <filter id="glow" x="-20%" y="-50%" width="140%" height="200%">
     <feGaussianBlur stdDeviation="9" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <filter id="bglow" x="-200%" y="-200%" width="500%" height="500%">
+    <feGaussianBlur stdDeviation="3" result="b"/>
     <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
   </filter>
   <clipPath id="floor"><rect x="0" y="{hz}" width="{W}" height="{H - hz}"/></clipPath>
@@ -111,8 +146,12 @@ def hero():
   @keyframes rise {{
     0% {{ transform: translate(0,0); opacity: 0; }}
     10% {{ opacity: .95; }}
-    100% {{ transform: translate(var(--dx), -{H + 20}px); opacity: 0; }}
+    100% {{ transform: translate(var(--dx), {"" if festive else "-"}{H + 20}px); opacity: {".7" if festive else "0"}; }}
   }}
+  .bulb {{ animation: bulb 2.2s ease-in-out infinite; }}
+  @keyframes bulb {{ 50% {{ opacity: .3; }} }}
+  .gb {{ animation: bob .5s ease-in-out infinite alternate; }}
+  @keyframes bob {{ to {{ transform: translateY(-3px); }} }}
   .s {{ animation: tw 4s ease-in-out infinite alternate; }}
   @keyframes tw {{ to {{ opacity: .05; }} }}
   .sun {{ animation: pulse 6s ease-in-out infinite; transform-origin: {vx}px {hz}px; }}
@@ -135,24 +174,25 @@ def hero():
   <line x1="0" y1="{hz}" x2="{W}" y2="{hz}" stroke="{BEAK}" stroke-opacity=".7" stroke-width="1.2"/>
   <g>{"".join(embers)}</g>
   <rect class="scan" x="0" y="0" width="{W}" height="40" fill="{POND}" opacity=".035"/>
+  {extras}
 
   <g font-family="{MONO}" font-size="13" fill="{MUTED}" letter-spacing="2">
-    <text x="36" y="44">[ <tspan fill="{BEAK}">●</tspan> THAGOOSE.SYS ]</text>
-    <text x="{W - 36}" y="44" text-anchor="end">13.7563° N · 100.5018° E</text>
+    <text x="36" y="{hud_y}">[ <tspan fill="{BEAK}">●</tspan> THAGOOSE.SYS ]</text>
+    <text x="{W - 36}" y="{hud_y}" text-anchor="end">13.7563° N · 100.5018° E</text>
     <text x="36" y="{H - 28}">WEB APPS · GAMES · AI AGENTS</text>
     <text x="{W - 36}" y="{H - 28}" text-anchor="end">BANGKOK, TH <tspan class="blink" fill="{BEAK}">▮</tspan></text>
   </g>
   <path d="M24 66 V24 H66 M{W - 66} 24 H{W - 24} V66 M24 {H - 66} V{H - 24} H66 M{W - 66} {H - 24} H{W - 24} V{H - 66}" fill="none" stroke="{BEAK}" stroke-width="2" opacity=".8"/>
 
   <g text-anchor="middle">
-    <text class="in" x="{vx}" y="136" font-family="{MONO}" font-size="15" letter-spacing="6" fill="{INK}" opacity=".75">HI, I'M THAKUN — BUT ONLINE I'M</text>
+    <text class="in" x="{vx}" y="136" font-family="{MONO}" font-size="15" letter-spacing="6" fill="{INK}" opacity=".75">{eyebrow}</text>
     <text class="in2" x="{vx}" y="232" font-family="{DISPLAY}" font-weight="900" font-size="104" letter-spacing="2" fill="url(#title)" filter="url(#glow)">THAGOOSE</text>
     <text class="in3" x="{vx}" y="276" font-family="{SANS}" font-size="21" fill="{INK}" opacity=".85">I build small tools you actually use every day — and the odd goose game.</text>
   </g>
 </g>
 <rect x=".5" y=".5" width="{W - 1}" height="{H - 1}" rx="22" fill="none" stroke="{INK}" stroke-opacity=".1"/>
 </svg>'''
-    write("hero.svg", svg)
+    write("hero-xmas.svg" if festive else "hero.svg", svg)
 
 
 # ------------------------------------------------------------ section header
@@ -265,10 +305,10 @@ def card(i, slug, title, icon, accent, desc, tags, cta):
 
 
 # ------------------------------------------------------------------ footer
-def footer():
+def footer(festive=False):
     W, H = 1200, 120
     svg = f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" aria-label="Peace was never an option.">
-<defs><linearGradient id="t" x1="0" x2="1"><stop offset="0" stop-color="{BEAK}"/><stop offset="1" stop-color="{POND}"/></linearGradient></defs>
+<defs><linearGradient id="t" x1="0" x2="1"><stop offset="0" stop-color="{XRED if festive else BEAK}"/>{f'<stop offset=".5" stop-color="{XGOLD}"/>' if festive else ""}<stop offset="1" stop-color="{XGREEN if festive else POND}"/></linearGradient></defs>
 <style>
   .w {{ animation: walk 14s linear infinite; }}
   @keyframes walk {{ from {{ transform: translateX(-120px); }} to {{ transform: translateX({W + 40}px); }} }}
@@ -276,17 +316,18 @@ def footer():
   @keyframes bob {{ to {{ transform: translateY(-3px); }} }}
 </style>
 <line x1="0" y1="96" x2="{W}" y2="96" stroke="#fff" stroke-opacity=".1"/>
-<text x="{W / 2}" y="52" text-anchor="middle" font-family="{MONO}" font-size="15" letter-spacing="5" fill="url(#t)">PEACE WAS NEVER AN OPTION.</text>
+<text x="{W / 2}" y="52" text-anchor="middle" font-family="{MONO}" font-size="15" letter-spacing="5" fill="url(#t)">{"HO HO HONK · MERRY CHRISTMAS 🎄" if festive else "PEACE WAS NEVER AN OPTION."}</text>
 <g class="w"><g class="b">
   <ellipse cx="40" cy="84" rx="22" ry="11" fill="#fff"/>
   <path d="M52 80 C 58 66, 50 58, 54 46" stroke="#fff" stroke-width="8" fill="none" stroke-linecap="round"/>
   <circle cx="55" cy="44" r="8" fill="#fff"/>
   <path d="M62 42 l11 3 -11 4z" fill="{BEAK}"/>
   <circle cx="57" cy="42" r="1.6" fill="{BG}"/>
+  {'<path d="M47 39 Q50 24 62 27 Q67 29 69 35 Q63 31 58 33 Q55 38 47 39 Z" fill="#e11d48"/><circle cx="69.5" cy="36.5" r="3" fill="#fff"/><rect x="45.5" y="36.5" width="15.5" height="4.6" rx="2.3" fill="#fff"/>' if festive else ""}
   <path d="M34 95 v6 M44 95 v6" stroke="{BEAK}" stroke-width="3" stroke-linecap="round"/>
 </g></g>
 </svg>'''
-    write("footer.svg", svg)
+    write("footer-xmas.svg" if festive else "footer.svg", svg)
 
 
 def more():
@@ -310,6 +351,7 @@ def more():
 
 
 hero()
+hero(festive=True)
 more()
 header("work", "01", "Selected work", "12 projects · web, games & windows apps")
 header("stack", "02", "Toolbox", "what I build with")
@@ -318,4 +360,5 @@ header("support", "04", "Support", "buy the goose a coffee")
 for i, p in enumerate(PROJECTS):
     card(i, *p)
 footer()
+footer(festive=True)
 print("ok")
